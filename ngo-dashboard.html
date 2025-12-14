@@ -1,0 +1,103 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+    <div class="w-full flex bg-[#E3E3E1] min-h-[100vh] relative px-20 py-4 ">
+        <div class="container mx-auto z-50 w-1/2">
+            {% if donations|length > 0 %}
+                <h1 class="font-bold my-4 text-xl">
+                    Today's Donations:
+                </h1>
+                <ul class="list-none p-0 z-50 max-h-[75vh] overflow-y-scroll pr-10">
+                    {% for index in range(length) %}
+                        <div class="bg-white rounded-lg shadow-md overflow-hidden mb-4">
+                            <!-- Placeholder for Image or Logo -->
+                            <div class="w-1/3 float-left p-6">
+                                <img src="{{ donations[index]['mealImage'] | default('../static/assets/food.jpg') }}" alt="Donation Image" class="w-full h-auto">
+                            </div>
+                            <!-- Donation Details -->
+                            <div class="w-2/3 float-right p-4 flex flex-col gap-y-2">
+                                <h2 class="text-lg font-bold">Donation From : <span class="text-lg font-[400]">{{ donations[index]['taker_name'] }}</span> </h2>
+                                <p><strong>Quantity:</strong> {{ donations[index]['mealQuantity'] }}</p>
+                                <p><strong>Date:</strong> {{ donations[index]['date'] }}</p>
+                                <p><strong>Time:</strong> {{ donations[index]['time'] }}</p>
+                                <p><strong>Status:</strong> {{ donations[index]['status'] }}</p>
+                                <button onclick="showInfo('{{ loop.index }}')" class="more-info-button bg-blue-400 rounded-lg px-4 py-1 text-white border-none hover:bg-blue-600 w-fit">More Info</button>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                    {% endfor %}
+                </ul>
+                
+            {% else %}
+                <p class="text-xl font-semibold">No donations today.</p>
+            {% endif %}
+        </div>
+        <div class="w-1/2 " id="more-info-container">
+            <!-- Detail of single donation will be displayed here -->
+        </div>
+    </div>
+
+    <script> 
+        var donationsData = '{{ donations | tojson | safe }}';
+        const correctedJsonString = donationsData.replace(/\\/g, '\\\\');
+        // console.log(correctedJsonString)
+        const donations = JSON.parse(correctedJsonString);
+        
+        console.log(donations);
+
+        function showInfo(index) {
+            console.log(index);
+            const donationData = donations[index-1];
+            var moreInfoContainer = document.getElementById('more-info-container');
+            moreInfoContainer.innerHTML = `
+            <div class="max-w-md mx-auto p-4">
+                <h2 class="text-2xl font-bold mb-4">${donationData.mealName}</h2>
+                <div class="flex flex-wrap mb-4">
+                    <div class="w-full ">
+                        <p><strong>Donation Reason</strong> ${donationData.donationReason}</p>
+                        <p><strong>Description</strong> ${donationData.mealDescription}</p>
+                        <p><strong>Packaging</strong> ${donationData.mealPackaging}</p>
+                        <p><strong>Quantity:</strong> ${donationData.mealQuantity}</p>
+                        <p><strong>Date:</strong> ${donationData.date}</p>
+                        <p><strong>Time:</strong> ${donationData.time}</p>
+                        <p><strong>Status:</strong> ${donationData.status}</p>
+                        <p><strong>Location:</strong> ${donationData.donationAddress}</p>
+                    </div>
+                    
+                </div>
+                <img src="${donationData.mealImage}" alt="Donation Image" class="w-full h-auto my-4">
+                ${donationData.status === 'Pending' ? `<button class="mt-4 bg-green-500 rounded-lg px-4 py-2 text-lg text-white border-none hover:bg-green-600 w-fit" onClick="acceptDonation(${index-1})">Accept Donation</button>` : ''}
+            </div>
+        `;
+        }
+
+        function acceptDonation(index) {
+            
+            const donationId = index; 
+
+            const url = '/ngo-dashboard';
+
+            const data = { 'id': donationId };
+
+            fetch(url, {
+                method: 'POST', 
+                headers: {
+                    'Content-Type': 'application/json', 
+                },
+                body: JSON.stringify(data), 
+            })
+            .then(response => response.json()) 
+            .then(data => {
+                // Handle the response data
+                console.log('Success:', data);
+                alert("Donation accepted successfully!");
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                alert("An error occurred while accepting the donation.");
+            });
+        }
+
+       
+    </script>
+{% endblock %}

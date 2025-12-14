@@ -1,0 +1,70 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+    <div class="w-full flex gap-6 bg-[#E3E3E1] min-h-[100vh] relative px-20 py-4 ">
+        <div class="container mx-auto z-50 w-1/2">
+            {% if request_data|length > 0 %}
+                <h1 class="font-bold my-4 text-xl">
+                    Reuests
+                </h1>
+                <ul class="list-none p-0 z-50 max-h-[75vh] overflow-y-scroll pr-10">
+                    {% for index in range(length) %}
+                        <div class="bg-white rounded-lg shadow-md overflow-hidden mb-4">
+                            
+                            <!-- Donation Details -->
+                            <div class="w-full float-right p-4 flex flex-col gap-y-2">
+                                <h2 class="text-lg font-bold">Request From : <span class="text-lg font-[400]">{{ request_data[index]['emailAdd'] }}</span> </h2>
+                                <p><strong>Required For:</strong> {{ request_data[index]['mealQuantity'] }}</p>
+                                <p><strong>Date:</strong> {{ request_data[index]['date'] }}</p>
+                                <p><strong>Time:</strong> {{ request_data[index]['time'] }}</p>
+                                
+                                <button onclick="showInfo('{{ loop.index }}')" class="more-info-button bg-blue-400 rounded-lg px-4 py-1 text-white border-none hover:bg-blue-600 w-fit">More Info</button>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                    {% endfor %}
+                </ul>
+                
+            {% else %}
+                <p class="text-xl font-semibold">No Request Data.</p>
+            {% endif %}
+        </div>
+        <div class="w-1/2 h-fit mt-14 bg-white rounded-xl p-4" id="more-info-container">
+            <!-- Detail of single donation will be displayed here -->
+        </div>
+    </div>
+
+    <script> 
+        var requestData = '{{ request_data | tojson | safe }}';
+        const correctedJsonString = requestData.replace(/\\/g, '\\\\');
+        const request = JSON.parse(correctedJsonString);
+        
+        console.log(request);
+
+        function showInfo(index) {
+            console.log(index);
+            const requestData = request[index-1];
+            var moreInfoContainer = document.getElementById('more-info-container');
+            moreInfoContainer.innerHTML = `
+            <div class="max-w-md mx-auto p-4">
+                <h2 class="text-2xl font-bold mb-4">${requestData.emailAdd}</h2>
+                <div class="flex flex-wrap mb-4">
+                    <div class="w-full ">
+                        <p><strong>Required For:</strong> ${requestData.mealQuantity} People</p>
+                        <p><strong>Date:</strong> ${requestData.date}</p>
+                        <p><strong>Time:</strong> ${requestData.time}</p>
+                        <p><strong>Status:</strong> ${requestData.status}</p>
+                        <strong>Location:</strong> ${requestData.donationAddress}</
+                    </div>
+                    
+                </div>
+                
+            </div>
+        `;
+        }
+
+
+      
+       
+    </script>
+{% endblock %}

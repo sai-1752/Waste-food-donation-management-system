@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}My Flask App{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        *{
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+
+    <script>
+        // Set user role in localStorage
+        
+        
+        // Function to dynamically render navigation links
+        function renderNavigationLinks() {
+            const userRole = localStorage.getItem('userRole');
+            const navLinksContainer = document.getElementById('navLinksContainer');
+
+            if (userRole === 'Restaurant Owner') {
+                navLinksContainer.innerHTML = `
+                    <li><a href="{{ url_for('restaurant_home') }}">Home</a></li>
+                    <li><a href="{{ url_for('donation') }}">Donation</a></li>
+                    <li><a href="{{ url_for('prediction') }}">Prediction</a></li>
+                    <li><a href="{{ url_for('viewRequests') }}">View Requests</a></li>
+                    <li><a href="{{ url_for('donationHistory') }}">History</a></li>
+                    <li><a href="{{ url_for('ngoList') }}">NGOS</a></li>
+                    <li><a href="{{ url_for('login') }}">Logout</a></li>
+                `;
+            } else if (userRole === 'Asharam/NGO personnel') {
+                navLinksContainer.innerHTML = `
+                    <li><a href="{{ url_for('ngo_home') }}">Home</a></li>
+                    <li><a href="{{ url_for('ngoDashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('viewRequests') }}">View Requests</a></li>
+                    <li><a href="{{ url_for('ngoDonationsHistory') }}">Donation History</a></li>
+                    <li><a href="{{ url_for('suppliersList') }}">Suppliers</a></li>
+                    <li><a href="{{ url_for('login') }}">Logout</a></li>
+                `;
+            } else if (userRole === 'Admin') {
+                navLinksContainer.innerHTML = `
+                    <li><a href="{{ url_for('admin_home') }}">Home</a></li>
+                    <li><a href="{{ url_for('adminDashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('viewRequests') }}">View Requests</a></li>
+                    <li><a href="{{ url_for('suppliersList') }}">Suppliers</a></li>
+                    <li><a href="{{ url_for('ngoList') }}">NGOS</a></li>
+                    <li><a href="{{ url_for('login') }}">Logout</a></li>
+                `;
+            } else{
+                navLinksContainer.innerHTML = `
+                    <li><a href="{{ url_for('single_home') }}">Home</a></li>
+                    <li><a href="{{ url_for('askDonations') }}">Request</a></li>
+                    <li><a href="{{ url_for('ngoList') }}">NGOS</a></li>
+                    <li><a href="{{ url_for('suppliersList') }}">Suppliers</a></li>
+                    <li><a href="{{ url_for('login') }}">Logout</a></li>
+                `;
+            }
+        }
+
+        // Call the function when the page loads
+        document.addEventListener('DOMContentLoaded', renderNavigationLinks);
+    </script>
+</head>
+<body>
+
+    <nav class="h-[10vh] shadow-md flex p-2 px-6 justify-between items-center">
+        <div class="text-xl font-semibold text-green-500 ">Food Management</div>
+        <ul id="navLinksContainer" class="flex justify-around w-[50%]">
+            <!-- Navigation links will be dynamically rendered here -->
+        </ul>
+    </nav>
+
+    <div class="content">
+        {% block content %}{% endblock %}
+    </div>
+
+</body>
+</html>
